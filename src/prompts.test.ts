@@ -64,7 +64,7 @@ describe('current prompt', () => {
     await expect(closeCurrentPrompt()).resolves.toBeUndefined()
   })
 
-  it('does not remove again a prompt that is already being removed', async () => {
+  it('waits for a removal started by an answer without requesting it again', async () => {
     const removal = Promise.withResolvers<undefined>()
     const remove = vi.fn(async () => {
       await removal.promise
@@ -75,11 +75,54 @@ describe('current prompt', () => {
 
     const answered = answer('Cancel')
     const replacement = showSharingStoppedPrompt()
+    await new Promise((resolve) => {
+      setTimeout(resolve)
+    })
+    expect(addPrompt).toHaveBeenCalledOnce()
+
     removal.resolve(undefined)
     await Promise.all([answered, replacement])
-
-    expect(remove).toHaveBeenCalledOnce()
     expect(addPrompt).toHaveBeenCalledTimes(2)
+    expect(remove).toHaveBeenCalledOnce()
+  })
+
+  it('waits for a removal started by a replacement before handling an answer', async () => {
+    const removal = Promise.withResolvers<undefined>()
+    const remove = vi.fn(async () => {
+      await removal.promise
+    })
+    const callback = vi.fn()
+    const { answer } = mockNextPrompt(remove)
+    mockNextPrompt(vi.fn().mockResolvedValue(undefined))
+    await showAnotherUserSharingPrompt(callback)
+
+    const replacement = showSharingStoppedPrompt()
+    const answered = answer('Continue')
+    await new Promise((resolve) => {
+      setTimeout(resolve)
+    })
+    expect(callback).not.toHaveBeenCalled()
+
+    removal.resolve(undefined)
+    await Promise.all([answered, replacement])
+    expect(callback).toHaveBeenCalledOnce()
+    expect(remove).toHaveBeenCalledOnce()
+  })
+
+  it('retries a failed removal when the prompt is answered', async () => {
+    const remove = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Removal failed'))
+      .mockResolvedValueOnce(undefined)
+    const callback = vi.fn()
+    const { answer } = mockNextPrompt(remove)
+    await showAnotherUserSharingPrompt(callback)
+    await expect(closeCurrentPrompt()).rejects.toThrow('Removal failed')
+
+    await answer('Continue')
+
+    expect(remove).toHaveBeenCalledTimes(2)
+    expect(callback).toHaveBeenCalledOnce()
   })
 
   it('keeps the newer prompt when an older one is answered', async () => {

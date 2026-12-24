@@ -13,17 +13,34 @@ import { logger } from './logger'
 
 let currentPrompt: Prompt | null = null
 
-const removeCurrentPrompt = async (): Promise<void> => {
-  const prompt = currentPrompt
-  currentPrompt = null
-  await prompt?.remove()
+// Shared by all the callers, so they wait for the same removal instead of
+// requesting it again
+const removals = new WeakMap<Prompt, Promise<void>>()
+
+const startRemoval = async (prompt: Prompt): Promise<void> => {
+  try {
+    await prompt.remove()
+  } catch (e) {
+    // Allow to retry if the user answers a prompt that couldn't be removed
+    removals.delete(prompt)
+    throw e
+  } finally {
+    if (currentPrompt === prompt) {
+      currentPrompt = null
+    }
+  }
 }
 
 const removePrompt = async (prompt: Prompt): Promise<void> => {
-  if (currentPrompt === prompt) {
-    currentPrompt = null
+  const removal = removals.get(prompt) ?? startRemoval(prompt)
+  removals.set(prompt, removal)
+  await removal
+}
+
+const removeCurrentPrompt = async (): Promise<void> => {
+  if (currentPrompt !== null) {
+    await removePrompt(currentPrompt)
   }
-  await prompt.remove()
 }
 
 export const showSharedWhiteboardPrompt = async (
