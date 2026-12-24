@@ -14,15 +14,16 @@ import { logger } from './logger'
 let currentPrompt: Prompt | null = null
 
 const removeCurrentPrompt = async (): Promise<void> => {
-  currentPrompt?.remove()
+  const prompt = currentPrompt
   currentPrompt = null
+  await prompt?.remove()
 }
 
 const removePrompt = async (prompt: Prompt): Promise<void> => {
-  await prompt.remove()
   if (currentPrompt === prompt) {
     currentPrompt = null
   }
+  await prompt.remove()
 }
 
 export const showSharedWhiteboardPrompt = async (
