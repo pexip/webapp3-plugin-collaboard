@@ -1,7 +1,7 @@
 {
   "name": "plugin-collaboard",
   "version": "1.0.4",
-  "description": "Webapp 3 plugin for sharing Collaboard whiteboards in Pexip Infinity meetings",
+  "description": "Webapp3 plugin for sharing Collaboard whiteboards in Pexip Infinity meetings",
   "scripts": {
     "start": "vite",
     "build": "tsc --noEmit && vite build",

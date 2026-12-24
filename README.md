@@ -1,4 +1,4 @@
-# Web App 3 Plugin: Collaboard
+# Webapp3 Plugin: Collaboard
 
 This plugin enables the user to share whiteboard during the meetings with the
 rest of the participants.
@@ -181,6 +181,33 @@ loads your plugin from the dev server, so no manual branding setup is needed. A
 locally trusted HTTPS certificate is generated automatically with
 [mkcert](https://github.com/FiloSottile/mkcert) on the first run (it may ask for
 your password to install its local CA).
+
+## Logs and errors
+
+Webapp3 can load several plugins at the same time and all of them write to the
+same browser console. To identify the logs and errors of your plugin, use the
+`logger` and the `PluginError` class instead of `console` and `Error`. Both add
+the plugin name defined in [`package.json`](./package.json):
+
+```typescript
+import { logger } from './logger'
+import { PluginError } from './PluginError'
+
+logger.info('Loading config')
+// [plugin-template] Loading config
+
+logger.info('Participant joined', participant)
+// [plugin-template] Participant joined {...}
+
+throw new PluginError('Failed to get user info')
+// Uncaught plugin-template Error: Failed to get user info
+```
+
+The prefix isn't part of the `message` of the error, so you can still display it
+to the user. The logger has the methods `debug`, `info`, `warn` and `error`,
+which accept multiple values like the `console` ones. However, they don't
+support format specifiers such as `%s`, `%d` or `%c`, so use template literals
+instead.
 
 ## Run tests
 
