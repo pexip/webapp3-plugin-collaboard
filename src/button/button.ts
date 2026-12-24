@@ -70,7 +70,9 @@ export const updateButton = async (): Promise<void> => {
       isActive: getCurrentInvitation() !== '',
       ...baseButtonPayload
     })
-    .catch(logger.error)
+    .catch((e: unknown) => {
+      logger.error(e)
+    })
 }
 
 const getButtonGroup = async (): Promise<GroupButtonPayload[]> => {
@@ -83,7 +85,7 @@ const getButtonGroup = async (): Promise<GroupButtonPayload[]> => {
       const oneTimeToken = await createOneTimeToken()
       oneTimeTokenParam = `&oneTimeToken=${oneTimeToken}`
     } catch (e) {
-      logger.error('Error creating one time token', e)
+      logger.error(e, 'Error creating one time token')
     }
 
     group.push({
@@ -174,29 +176,35 @@ const getButtonGroup = async (): Promise<GroupButtonPayload[]> => {
   return group
 }
 
+const isButtonGroupId = (id: string): id is ButtonGroupId =>
+  Object.values<string>(ButtonGroupId).includes(id)
+
 const handleButtonClick = async (event: {
   buttonId: string
 }): Promise<void> => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- buttonId is a string
-  const buttonId = event.buttonId as ButtonGroupId
+  const { buttonId } = event
+  if (!isButtonGroupId(buttonId)) {
+    return
+  }
+
   switch (buttonId) {
     case ButtonGroupId.Login: {
       focusPopUp(PopUpId.Auth)
       break
     }
     case ButtonGroupId.CreateWhiteboard: {
-      if (getCurrentInvitation() !== '') {
-        await showAnotherUserSharingPrompt(showCreateWhiteboardForm)
-      } else {
+      if (getCurrentInvitation() === '') {
         await showCreateWhiteboardForm()
+      } else {
+        await showAnotherUserSharingPrompt(showCreateWhiteboardForm)
       }
       break
     }
     case ButtonGroupId.OpenWhiteboard: {
-      if (getCurrentInvitation() !== '') {
-        await showAnotherUserSharingPrompt(showOpenWhiteboardForm)
-      } else {
+      if (getCurrentInvitation() === '') {
         await showOpenWhiteboardForm()
+      } else {
+        await showAnotherUserSharingPrompt(showOpenWhiteboardForm)
       }
       break
     }
