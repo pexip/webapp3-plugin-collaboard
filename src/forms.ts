@@ -1,6 +1,5 @@
 import { updateButton } from './button/button'
 import { createProject, getProjects, shareProject } from './collaboard/projects'
-import { logger } from './logger'
 import { sendInvitationLink } from './messages'
 import { getPlugin } from './plugin'
 import { showSharedWhiteboardPrompt } from './prompts'
