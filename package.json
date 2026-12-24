@@ -1,17 +1,23 @@
 {
   "name": "plugin-collaboard",
   "version": "1.0.4",
-  "description": "",
-  "main": "index.js",
+  "description": "Webapp 3 plugin for sharing Collaboard whiteboards in Pexip Infinity meetings",
   "scripts": {
     "start": "vite",
-    "build": "vite build",
-    "lint": "eslint ."
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Pexip AS",
+  "license": "Apache-2.0",
   "type": "module",
+  "engines": {
+    "node": "^22.19.0 || ^24.0.0 || >=26.0.0",
+    "npm": ">=10.0.0"
+  },
   "dependencies": {
     "@pexip/plugin-api": "22.4.1",
     "pkce-challenge": "^6.0.2",
