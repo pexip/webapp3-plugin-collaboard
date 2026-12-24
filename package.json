@@ -13,20 +13,20 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@pexip/plugin-api": "21.0.0",
-    "pino": "^9.7.0",
-    "pkce-challenge": "^4.1.0",
-    "uuid": "^11.1.0"
+    "@pexip/plugin-api": "22.4.1",
+    "pkce-challenge": "^6.0.2",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
-    "@types/node": "^25.2.0",
-    "@types/uuid": "^10.0.0",
-    "eslint": "^9.28.0",
-    "eslint-config-love": "^120.0.0",
-    "eslint-config-prettier": "^10.1.5",
-    "prettier": "^3.5.3",
-    "typescript": "^5.8.3",
-    "vite": "^7.3.1",
-    "vite-plugin-mkcert": "^1.17.9"
+    "@types/node": "^26.6.12",
+    "@types/uuid": "^11.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-love": "^158.0.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vite-plugin-mkcert": "^2.1.0",
+    "vitest": "^5.1.2"
   }
 }
