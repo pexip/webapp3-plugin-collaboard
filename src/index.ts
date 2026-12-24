@@ -1,18 +1,16 @@
 import { registerPlugin } from '@pexip/plugin-api'
 import { setPlugin } from './plugin'
-import { handleApplicationMessages, notifySharingActive } from './messages'
+import { handleApplicationMessages } from './messages'
+import { handleParticipantsActivities } from './participantsActivities'
 import { PopUpId } from './popUps'
 import { createButton, updateButton } from './button/button'
-import { isSharing, stopSharingProject } from './collaboard/projects'
+import { stopSharingProject } from './collaboard/projects'
 import { logger } from './logger'
 import { handleRefreshToken } from './collaboard/auth'
-import { closeCurrentPrompt, showSharingStoppedPrompt } from './prompts'
+import { closeCurrentPrompt } from './prompts'
 import { closeCurrentForm } from './forms'
 import { setCurrentInvitation } from './currentInvitation'
-import {
-  getSharingParticipantUUID,
-  setSharingParticipantUUID
-} from './sharingParticipantUUID'
+import { setSharingParticipantUUID } from './sharingParticipantUUID'
 import { setMe } from './me'
 
 const {
@@ -61,23 +59,7 @@ plugin.events.connected.add(async () => {
   await updateButton()
 })
 
-plugin.events.participantJoined.add((event) => {
-  logger.info(event.participant, 'Participant joined')
-  if (isSharing) {
-    notifySharingActive(event.participant.uuid)
-  }
-})
-
-plugin.events.participantLeft.add(async (event) => {
-  if (!isSharing && event.participant.uuid === getSharingParticipantUUID()) {
-    setCurrentInvitation('')
-    setSharingParticipantUUID('')
-    await closeCurrentPrompt()
-    await closeCurrentForm()
-    await updateButton()
-    await showSharingStoppedPrompt()
-  }
-})
+plugin.events.participantsActivities.add(handleParticipantsActivities)
 
 plugin.events.disconnected.add(async () => {
   await closeCurrentPrompt()
