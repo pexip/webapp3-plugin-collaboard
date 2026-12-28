@@ -67,8 +67,17 @@ export const getAuthUrl = async (): Promise<string> => {
 
   codeVerifier = verifier
 
-  const authUrl = `${authorizeUrl}?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=${responseType}&code_challenge_method=${codeChallengeMethod}&code_challenge=${codeChallenge}&state=1234567890`
-  return authUrl
+  const url = new URL(authorizeUrl)
+  url.search = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: responseType,
+    code_challenge_method: codeChallengeMethod,
+    code_challenge: codeChallenge,
+    state: '1234567890'
+  }).toString()
+
+  return url.toString()
 }
 
 export const getAccessToken = (): string | null =>
