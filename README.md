@@ -189,18 +189,21 @@ same browser console. To identify the logs and errors of your plugin, use the
 `logger` and the `PluginError` class instead of `console` and `Error`. Both add
 the plugin name defined in [`package.json`](./package.json):
 
+For example, if the plugin is named `webapp3-plugin-example`, its logs and
+errors will look like this:
+
 ```typescript
 import { logger } from './logger'
 import { PluginError } from './PluginError'
 
 logger.info('Loading config')
-// [plugin-template] Loading config
+// [webapp3-plugin-example] Loading config
 
 logger.info('Participant joined', participant)
-// [plugin-template] Participant joined {...}
+// [webapp3-plugin-example] Participant joined {...}
 
 throw new PluginError('Failed to get user info')
-// Uncaught plugin-template Error: Failed to get user info
+// Uncaught webapp3-plugin-example Error: Failed to get user info
 ```
 
 The prefix isn't part of the `message` of the error, so you can still display it
@@ -235,6 +238,17 @@ $ npm run build
 Congrats! Your package is ready and it will be available in the `dist` folder.
 The next step is to create a Webapp3 branding and copy `dist` into that
 branding.
+
+## Available npm scripts
+
+| Script                 | Description                                                  |
+| ---------------------- | ------------------------------------------------------------ |
+| `npm start`            | Start the development server.                                |
+| `npm test`             | Run the tests with Vitest.                                   |
+| `npm run lint`         | Check the code with ESLint.                                  |
+| `npm run format`       | Format files with Prettier; this modifies files in the repo. |
+| `npm run format:check` | Check formatting without modifying files.                    |
+| `npm run build`        | Type-check the project and create the production build.      |
 
 If you want to know more about how to deploy your plugin in Pexip Infinity,
 check our [Developer Portal](https://developer.pexip.com).
