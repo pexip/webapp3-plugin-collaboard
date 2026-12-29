@@ -1,6 +1,5 @@
 import { updateButton } from './button/button'
 import { createProject, getProjects, shareProject } from './collaboard/projects'
-import { logger } from './logger'
 import { sendInvitationLink } from './messages'
 import { getPlugin } from './plugin'
 import { showSharedWhiteboardPrompt } from './prompts'
@@ -66,15 +65,14 @@ export const showCreateWhiteboardForm = async (): Promise<void> => {
 }
 
 export const showOpenWhiteboardForm = async (): Promise<void> => {
-  let projects: ProjectInfo[] = []
   const plugin = getPlugin()
+  const projects = await getProjects().catch(async (error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error)
+    await plugin.ui.showToast({ message })
+    return
+  })
 
-  try {
-    projects = await getProjects()
-    logger.info(projects)
-  } catch (e: unknown) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- error is an Error
-    await plugin.ui.showToast({ message: (e as Error).message })
+  if (!projects) {
     return
   }
 

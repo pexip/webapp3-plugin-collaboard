@@ -1,4 +1,5 @@
 import type { InfinityParticipant } from '@pexip/plugin-api'
+import { PluginError } from './PluginError'
 
 let me: InfinityParticipant | null = null
 
@@ -7,8 +8,8 @@ export const setMe = (participant: InfinityParticipant): void => {
 }
 
 export const getMe = (): InfinityParticipant => {
-  if (me == null) {
-    throw new Error('Me participant is not set')
+  if (me === null) {
+    throw new PluginError('Me participant is not set')
   }
   return me
 }

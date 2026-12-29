@@ -1,4 +1,4 @@
-import type { ApplicationMessage } from '@pexip/plugin-api'
+import type { ApplicationMessage, ParticipantID } from '@pexip/plugin-api'
 import { updateButton } from './button/button'
 import { stopSharingProject } from './collaboard/projects'
 import { logger } from './logger'
@@ -27,10 +27,7 @@ export const sendInvitationLink = async (
   })
 }
 
-export const notifySharingActive = (participantUuid: string): void => {
-  logger.info('Notifying sharing active')
-  logger.info(participantUuid)
-
+export const notifySharingActive = (participantUuid: ParticipantID): void => {
   const timeout = 2000
   const plugin = getPlugin()
 
@@ -44,7 +41,9 @@ export const notifySharingActive = (participantUuid: string): void => {
           sharingParticipantUUID: getMe().uuid
         }
       })
-      .catch(logger.error)
+      .catch((e: unknown) => {
+        logger.error(e)
+      })
   }, timeout)
 }
 

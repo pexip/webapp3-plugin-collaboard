@@ -6,6 +6,7 @@ import { getUserInfo } from './user'
 import { config } from '../config'
 import { logger } from '../logger'
 import { HttpStatusCode } from '../types/HttpStatusCode'
+import { PluginError } from '../PluginError'
 
 const baseUrl: string = config.apiUrl
 const clientId: string = config.clientId
@@ -56,7 +57,7 @@ export const handleAuthResponse = async (code: string): Promise<void> => {
 
     await plugin.ui.showToast({ message: 'Logged into Collaboard' })
   } else {
-    throw new Error('Failed to get access token')
+    throw new PluginError('Failed to get access token')
   }
 }
 
@@ -66,8 +67,17 @@ export const getAuthUrl = async (): Promise<string> => {
 
   codeVerifier = verifier
 
-  const authUrl = `${authorizeUrl}?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=${responseType}&code_challenge_method=${codeChallengeMethod}&code_challenge=${codeChallenge}&state=1234567890`
-  return authUrl
+  const url = new URL(authorizeUrl)
+  url.search = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: responseType,
+    code_challenge_method: codeChallengeMethod,
+    code_challenge: codeChallenge,
+    state: '1234567890'
+  }).toString()
+
+  return url.toString()
 }
 
 export const getAccessToken = (): string | null =>
@@ -102,7 +112,7 @@ export const handleRefreshToken = async (): Promise<void> => {
   logger.info('Refreshing token')
   const refreshToken = localStorage.getItem(LocalStorageKey.RefreshToken)
 
-  if (refreshToken == null) {
+  if (refreshToken === null) {
     return
   }
 
@@ -161,10 +171,10 @@ const handleTokenResponse = async (
 window.addEventListener(
   'message',
   (event: { data: { search: string | null } }) => {
-    if (event.data.search != null) {
+    if (event.data.search !== null) {
       const search = new URLSearchParams(event.data.search)
       const code = search.get('code')
-      if (code != null) {
+      if (code !== null) {
         handleAuthResponse(code).catch(async (e: unknown) => {
           logger.error(e)
           const plugin = getPlugin()
