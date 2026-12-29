@@ -1,5 +1,5 @@
 {
-  "name": "plugin-collaboard",
+  "name": "webapp3-plugin-collaboard",
   "version": "1.0.4",
   "description": "Webapp3 plugin for sharing Collaboard whiteboards in Pexip Infinity meetings",
   "scripts": {
