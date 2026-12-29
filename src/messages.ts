@@ -28,9 +28,6 @@ export const sendInvitationLink = async (
 }
 
 export const notifySharingActive = (participantUuid: ParticipantID): void => {
-  logger.info('Notifying sharing active')
-  logger.info(participantUuid)
-
   const timeout = 2000
   const plugin = getPlugin()
 

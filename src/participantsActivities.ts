@@ -16,7 +16,7 @@ import {
 } from './sharingParticipantUUID'
 
 const handleParticipantJoined = (participant: InfinityParticipant): void => {
-  logger.info(participant, 'Participant joined')
+  logger.info('Participant joined', participant)
   if (isSharing) {
     notifySharingActive(participant.uuid)
   }
